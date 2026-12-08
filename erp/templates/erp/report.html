@@ -1,0 +1,60 @@
+{% extends "erp/base.html" %}
+{% block title %}月報表 - 手搖飲店 ERP{% endblock %}
+{% block content %}
+<h1>📅 月度總表</h1>
+<form method="get" class="card">
+  月份：
+  <select name="month">
+    {% for m in months %}<option value="{{ m }}" {% if m == r.month %}selected{% endif %}>{{ m }}</option>{% endfor %}
+  </select>
+  <button class="btn small" type="submit">查詢</button>
+</form>
+
+<div class="cards">
+  <div class="stat"><small>銷售營收</small><b>${{ r.income }}</b></div>
+  <div class="stat"><small>進貨成本</small><b>${{ r.purchase }}</b></div>
+  <div class="stat hl"><small>總毛利</small><b class="{% if r.gross < 0 %}neg{% endif %}">${{ r.gross }}</b></div>
+  <div class="stat"><small>薪資支出（已結算）</small><b>${{ r.salary }}</b></div>
+  <div class="stat hl"><small>淨利</small><b class="{% if r.net < 0 %}neg{% endif %}">${{ r.net }}</b></div>
+  <div class="stat"><small>訂單數 / 總杯數</small><b>{{ r.orders }} / {{ r.cups }}</b></div>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>🧋 飲品銷量</h2>
+    {% if r.top %}
+      <div class="champ">🏆 本月銷量第一：<b>{{ r.top.name }}</b>（{{ r.top.cups }} 杯）</div>
+    {% endif %}
+    <table>
+      <tr><th>#</th><th>飲品</th><th>杯數</th><th>營收</th><th></th></tr>
+      {% for p in r.products %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.cups }}</td>
+        <td>${{ p.revenue }}</td>
+        <td style="width:30%"><div class="bar"><i style="width: {{ p.pct }}%"></i></div></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="muted">這個月沒有訂單</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>👥 員工工時與薪資</h2>
+    <table>
+      <tr><th>姓名</th><th>工時</th><th>應發</th></tr>
+      {% for row in r.employees %}
+      <tr>
+        <td>{{ row.e.name }}</td>
+        <td>{% if row.e.pay_type == "hourly" %}{{ row.hours }} 小時{% else %}{{ row.hours }} 小時（月薪制）{% endif %}</td>
+        <td>${{ row.due }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td><b>合計</b></td><td><b>{{ r.total_hours }} 小時</b></td><td><b>${{ r.total_due }}</b></td></tr>
+    </table>
+    <p class="muted">「應發」依打卡工時計算；上方「薪資支出」是已按「結算本月薪資」寫入財會的金額，結算前兩者會不同。</p>
+  </section>
+</div>
+{% endblock %}

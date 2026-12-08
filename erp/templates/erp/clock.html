@@ -1,0 +1,48 @@
+{% extends "erp/base.html" %}
+{% block title %}打卡 - 手搖飲店 ERP{% endblock %}
+{% block content %}
+<h1>⏱️ 員工打卡</h1>
+
+{% if not emp %}
+<section class="card">
+  <p>此帳號（{{ user.username }}）尚未綁定員工資料，無法打卡。</p>
+  <p class="muted">請由超級管理員到後台「員工」頁面，把這個帳號綁定到對應的員工。</p>
+</section>
+{% else %}
+<div class="grid">
+  <section class="card">
+    <h2>{{ emp.name }}（{{ emp.title }}）</h2>
+    {% if open_shift %}
+      <p>目前狀態：<span class="badge ok">上班中</span>　上班時間 {{ open_shift.clock_in|date:"m/d H:i" }}</p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="out">
+        <button class="btn big out" type="submit">下班打卡</button>
+      </form>
+    {% else %}
+      <p>目前狀態：<span class="muted">未上班</span></p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="action" value="in">
+        <button class="btn big" type="submit">上班打卡</button>
+      </form>
+    {% endif %}
+    <p class="muted">本月（{{ month }}）累計工時：<b>{{ hours }}</b> 小時（只計算已下班的班次）</p>
+  </section>
+
+  <section class="card">
+    <h2>最近 10 筆打卡</h2>
+    <table>
+      <tr><th>上班</th><th>下班</th><th>工時</th></tr>
+      {% for a in recent %}
+      <tr>
+        <td>{{ a.clock_in|date:"m/d H:i" }}</td>
+        <td>{% if a.is_open %}—{% else %}{{ a.clock_out|date:"m/d H:i" }}{% endif %}</td>
+        <td>{% if a.is_open %}<span class="badge low">未下班</span>{% else %}{{ a.hours }}{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="muted">還沒有打卡紀錄</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+{% endif %}
+{% endblock %}
