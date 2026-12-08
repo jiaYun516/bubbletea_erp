@@ -1,9 +1,11 @@
 import random
+from datetime import datetime, time, timedelta
 
 from django.contrib.auth.models import Group, User
 from django.core.management.base import BaseCommand
+from django.utils import timezone
 
-from erp.models import Employee, Ingredient, Order, Product, Recipe
+from erp.models import Attendance, Employee, Ingredient, Order, Product, Recipe
 from erp.permissions import ACCT, BOSS, STAFF
 from erp.services import place_order
 
@@ -33,12 +35,12 @@ PRODUCTS = {
     "雙Q青茶":      (50, {"青茶基底": 300, "珍珠": 40, "椰果": 40, "果糖": 15, "紙杯": 1}),
 }
 
-# 姓名, 職稱, 薪資類型, 月薪, 時薪, 本月工時
+# 姓名, 職稱, 薪資類型, 月薪, 時薪, 綁定的登入帳號（None = 沒有帳號，不能自己打卡）
 EMPLOYEES = [
-    ("王店長", "店長", Employee.MONTHLY, 38000, 0, 0),
-    ("阿明", "工讀生", Employee.HOURLY, 0, 190, 60),
-    ("小美", "工讀生", Employee.HOURLY, 0, 190, 45),
-    ("小華", "工讀生", Employee.HOURLY, 0, 190, 52),
+    ("王店長", "店長", Employee.MONTHLY, 38000, 0, "boss"),
+    ("阿明", "工讀生", Employee.HOURLY, 0, 190, "staff"),
+    ("小美", "工讀生", Employee.HOURLY, 0, 190, None),
+    ("小華", "工讀生", Employee.HOURLY, 0, 190, None),
 ]
 
 # 帳號, 密碼, 群組(角色), 是否超級管理員
@@ -51,7 +53,7 @@ USERS = [
 
 
 class Command(BaseCommand):
-    help = "建立示範資料：角色/帳號、原物料、10 種飲品與配方、員工、範例訂單"
+    help = "建立示範資料：角色/帳號、原物料、10 種飲品與配方、員工、過去兩週打卡、範例訂單"
 
     def handle(self, *args, **options):
         # 角色與帳號
@@ -83,13 +85,31 @@ class Command(BaseCommand):
                     product=p, ingredient=ing[iname], defaults={"quantity": qty}
                 )
 
-        # 員工
-        for name, title, pay_type, monthly, hourly, hours in EMPLOYEES:
+        # 員工（並綁定登入帳號）
+        for name, title, pay_type, monthly, hourly, username in EMPLOYEES:
             Employee.objects.update_or_create(
                 name=name,
-                defaults=dict(title=title, pay_type=pay_type, monthly_salary=monthly,
-                              hourly_wage=hourly, hours=hours),
+                defaults=dict(
+                    title=title, pay_type=pay_type, monthly_salary=monthly,
+                    hourly_wage=hourly,
+                    user=User.objects.filter(username=username).first() if username else None,
+                ),
             )
+
+        # 過去 14 天的打卡紀錄（不含今天，今天留給現場示範打卡）
+        if not Attendance.objects.exists():
+            rng = random.Random(11)
+            today = timezone.localdate()
+            for e in Employee.objects.all():
+                work_prob = 0.8 if e.pay_type == Employee.MONTHLY else 0.5
+                for back in range(1, 15):
+                    if rng.random() > work_prob:
+                        continue
+                    day = today - timedelta(days=back)
+                    start = timezone.make_aware(datetime.combine(
+                        day, time(rng.randint(9, 14), rng.choice([0, 15, 30, 45]))))
+                    end = start + timedelta(hours=rng.randint(3, 6), minutes=rng.choice([0, 30]))
+                    Attendance.objects.create(employee=e, clock_in=start, clock_out=end)
 
         # 範例訂單（只在還沒有訂單時建立，會真的扣庫存、寫入財會）
         if not Order.objects.exists():
@@ -109,4 +129,4 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("示範資料建立完成"))
         self.stdout.write("登入帳號：admin/admin123（超管）、boss/boss123（店長）、"
-                          "staff/staff123（店員）、acct/acct123（會計）")
+                          "staff/staff123（店員，綁定員工阿明，可打卡）、acct/acct123（會計）")

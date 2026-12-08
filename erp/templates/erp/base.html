@@ -27,6 +27,9 @@
   input[type=number], input[type=text], input[type=password] { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font-size:15px; width:90px; }
   .btn { background:var(--brand); color:#fff; border:0; padding:9px 18px; border-radius:8px; font-size:15px; cursor:pointer; }
   .btn.small { padding:5px 12px; font-size:13px; }
+  .btn.big { padding:16px 40px; font-size:20px; }
+  .btn.out { background:#2b6f8f; }
+  select { padding:6px 8px; border:1px solid var(--line); border-radius:6px; font-size:15px; }
   .btn:disabled { background:#cfc6bb; cursor:not-allowed; }
   .msg { padding:10px 14px; border-radius:8px; margin-bottom:12px; background:#e8f4ec; color:#1f6b42; }
   .msg.error { background:#fbe9e7; color:#a32a1c; }
@@ -60,8 +63,9 @@
   <span class="brand">🧋 手搖飲店 ERP</span>
   <nav>
     <a href="{% url 'pos' %}">點單・行銷</a>
+    <a href="{% url 'clock' %}">打卡</a>
     {% if can_inventory %}<a href="{% url 'inventory' %}">生產・庫存</a>{% endif %}
-    {% if can_finance %}<a href="{% url 'finance' %}">財會</a>{% endif %}
+    {% if can_finance %}<a href="{% url 'finance' %}">財會</a><a href="{% url 'report' %}">月報表</a>{% endif %}
     {% if can_hr %}<a href="{% url 'hr' %}">人資</a>{% endif %}
     {% if user.is_superuser %}<a href="/admin/">後台管理</a>{% endif %}
   </nav>

@@ -1,7 +1,8 @@
 from django.contrib import admin
 
 from .models import (
-    Employee, Ingredient, Order, OrderItem, Payroll, Product, Recipe, Transaction,
+    Attendance, Employee, Ingredient, Order, OrderItem, Payroll, Product, Recipe,
+    Transaction,
 )
 
 admin.site.site_header = "手搖飲店 ERP 後台"
@@ -37,7 +38,18 @@ class OrderAdmin(admin.ModelAdmin):
 
 @admin.register(Employee)
 class EmployeeAdmin(admin.ModelAdmin):
-    list_display = ("name", "title", "pay_type", "monthly_salary", "hourly_wage", "hours")
+    list_display = ("name", "title", "pay_type", "monthly_salary", "hourly_wage", "user")
+
+
+@admin.register(Attendance)
+class AttendanceAdmin(admin.ModelAdmin):
+    """忘記打下班卡時，超級管理員在這裡補上下班時間。"""
+    list_display = ("employee", "clock_in", "clock_out", "worked")
+    list_filter = ("employee",)
+
+    @admin.display(description="工時(小時)")
+    def worked(self, obj):
+        return "上班中/未下班" if obj.is_open else obj.hours
 
 
 @admin.register(Payroll)
