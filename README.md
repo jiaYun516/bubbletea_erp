@@ -12,7 +12,7 @@
 
 4. Codespaces 會自動轉發 8000 埠並開啟網站。若沒有自動開啟，請在 **Ports** 分頁點選 8000 的網址。
 
-Codespaces 會使用目前 Codespace 的轉發網域設定 Django 的允許主機與 CSRF 網域。轉發連結的存取權限可在 **Ports** 分頁調整；這是開發環境，不是正式部署。
+Codespaces 會使用目前 Codespace 的轉發網域設定 Django 的允許主機與 CSRF 網域，並支援 `https://localhost:8000` 的本機預覽來源。轉發連結的存取權限可在 **Ports** 分頁調整；這是開發環境，不是正式部署。
 
 ## 本機執行
 

@@ -29,6 +29,7 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 if codespace_host:
     CSRF_TRUSTED_ORIGINS.append(f"https://{codespace_host}")
+    CSRF_TRUSTED_ORIGINS.append("https://localhost:8000")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
