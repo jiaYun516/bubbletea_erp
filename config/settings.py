@@ -1,10 +1,34 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "dev-only-key-for-school-report"
 DEBUG = True
-ALLOWED_HOSTS = []
+
+codespace_name = os.environ.get("CODESPACE_NAME")
+codespaces_domain = os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+codespace_host = (
+    f"{codespace_name}-8000.{codespaces_domain}"
+    if codespace_name and codespaces_domain
+    else None
+)
+
+allowed_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS")
+ALLOWED_HOSTS = (
+    [host.strip() for host in allowed_hosts.split(",") if host.strip()]
+    if allowed_hosts
+    else ["localhost", "127.0.0.1", "0.0.0.0"]
+)
+if codespace_host and not allowed_hosts:
+    ALLOWED_HOSTS.append(codespace_host)
+
+csrf_trusted_origins = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in csrf_trusted_origins.split(",") if origin.strip()
+]
+if codespace_host:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{codespace_host}")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

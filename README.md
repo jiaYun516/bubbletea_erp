@@ -1,14 +1,29 @@
 # 手搖飲店 簡易 ERP（Django + SQLite）
 
-## 執行
+## 使用 GitHub Codespaces
+
+1. 在 GitHub 專案頁面點選 **Code → Codespaces → Create codespace on main**。
+2. Codespace 建立後會自動安裝套件、建立資料庫並載入示範資料。
+3. 在終端機執行：
+
+   ```bash
+   python manage.py runserver 0.0.0.0:8000
+   ```
+
+4. Codespaces 會自動轉發 8000 埠並開啟網站。若沒有自動開啟，請在 **Ports** 分頁點選 8000 的網址。
+
+Codespaces 會使用目前 Codespace 的轉發網域設定 Django 的允許主機與 CSRF 網域。轉發連結的存取權限可在 **Ports** 分頁調整；這是開發環境，不是正式部署。
+
+## 本機執行
 
 ```bash
 pip install -r requirements.txt
-python reset_db.py          # 建立資料庫 + 示範資料（會刪除舊的 db.sqlite3 與 erp/migrations/）
-python manage.py runserver
+python manage.py migrate
+python manage.py seed       # 建立示範資料
+python manage.py runserver 0.0.0.0:8000
 ```
 
-開啟 http://127.0.0.1:8000/ 登入。資料庫檔案是專案根目錄的 `db.sqlite3`。
+開啟 http://127.0.0.1:8000/ 登入。資料庫檔案是專案根目錄的 `db.sqlite3`。`reset_db.py` 會刪除資料庫及 `erp/migrations/`，一般啟動不需要執行。
 
 | 帳號 | 密碼 | 角色 | 可使用 |
 |---|---|---|---|
