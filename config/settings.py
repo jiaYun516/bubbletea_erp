@@ -23,10 +23,16 @@ ALLOWED_HOSTS = (
 if codespace_host and not allowed_hosts:
     ALLOWED_HOSTS.append(codespace_host)
 
-csrf_trusted_origins = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "")
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip() for origin in csrf_trusted_origins.split(",") if origin.strip()
-]
+CODESPACE_NAME = os.environ.get("CODESPACE_NAME")  # 只有 Codespaces 內才有值
+
+if CODESPACE_NAME:
+    domain = os.environ["GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"]
+    CSRF_TRUSTED_ORIGINS = [
+        f"https://{CODESPACE_NAME}-8000.{domain}",  # 8000 要和 runserver 的 port 一致
+        "https://localhost:8000",
+        "http://localhost:8000",
+    ]
+
 if codespace_host:
     CSRF_TRUSTED_ORIGINS.append(f"https://{codespace_host}")
     CSRF_TRUSTED_ORIGINS.append("https://localhost:8000")
