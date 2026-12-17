@@ -37,6 +37,8 @@ if codespace_host:
     CSRF_TRUSTED_ORIGINS.append(f"https://{codespace_host}")
     CSRF_TRUSTED_ORIGINS.append("https://localhost:8000")
 
+CSRF_FAILURE_VIEW = "config.debug_cookie.csrf_failure"
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
