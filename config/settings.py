@@ -1,43 +1,14 @@
-import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "dev-only-key-for-school-report"
-DEBUG = True
+DEBUG = True  # 課堂展示用；正式上線請改成 False
 
-codespace_name = os.environ.get("CODESPACE_NAME")
-codespaces_domain = os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
-codespace_host = (
-    f"{codespace_name}-8000.{codespaces_domain}"
-    if codespace_name and codespaces_domain
-    else None
-)
-
-allowed_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS")
-ALLOWED_HOSTS = (
-    [host.strip() for host in allowed_hosts.split(",") if host.strip()]
-    if allowed_hosts
-    else ["localhost", "127.0.0.1", "0.0.0.0"]
-)
-if codespace_host and not allowed_hosts:
-    ALLOWED_HOSTS.append(codespace_host)
-
-CODESPACE_NAME = os.environ.get("CODESPACE_NAME")  # 只有 Codespaces 內才有值
-
-if CODESPACE_NAME:
-    domain = os.environ["GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"]
-    CSRF_TRUSTED_ORIGINS = [
-        f"https://{CODESPACE_NAME}-8000.{domain}",  # 8000 要和 runserver 的 port 一致
-        "https://localhost:8000",
-        "http://localhost:8000",
-    ]
-
-if codespace_host:
-    CSRF_TRUSTED_ORIGINS.append(f"https://{codespace_host}")
-    CSRF_TRUSTED_ORIGINS.append("https://localhost:8000")
-
-CSRF_FAILURE_VIEW = "config.debug_cookie.csrf_failure"
+# 本機 + PythonAnywhere（任何帳號的 帳號名.pythonanywhere.com 都可以）
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".pythonanywhere.com"]
+# PythonAnywhere 前面有 HTTPS 代理，POST 表單要信任這個來源才不會被 CSRF 擋下
+CSRF_TRUSTED_ORIGINS = ["https://*.pythonanywhere.com"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -56,7 +27,6 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "config.debug_cookie.CookieDebugMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -97,4 +67,5 @@ LOGIN_REDIRECT_URL = "pos"
 LOGOUT_REDIRECT_URL = "login"
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"  # collectstatic 輸出位置（PythonAnywhere 用）
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
