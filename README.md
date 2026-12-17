@@ -10,7 +10,7 @@
 2. 上方選單 **Consoles → Bash**，開一個終端機，執行：
 
    ```bash
-   git clone https://github.com/<GitHub帳號>/bubbletea_erp.git
+   git clone https://github.com/jiaYun516/bubbletea_erp
    cd bubbletea_erp
    mkvirtualenv --python=python3.12 erp-venv   # 建立並進入虛擬環境
    pip install -r requirements.txt
