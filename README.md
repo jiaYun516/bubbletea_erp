@@ -32,6 +32,18 @@ python manage.py runserver 0.0.0.0:8000
 | acct | acct123 | 會計（未綁定員工） | 點單、財會、月報表 |
 | admin | admin123 | 超級管理員 | 全部 + /admin/ 後台（管理帳號、群組、補打卡） |
 
+## 示範資料
+
+`python manage.py seed` 會建立前 3 個完整月份到昨天的訂單、打卡、叫貨紀錄，已結束的月份會一併結算薪資（本月留給現場示範），另加今天 12 張訂單。月份以執行當天往前推算，資料量可在 `erp/demo_history.py` 開頭調整。
+
+營運紀錄只在空資料庫建立。已經跑過 seed 的環境要換成新資料，請先停掉伺服器，再執行（手動輸入的紀錄也會一起清掉）：
+
+```bash
+rm db.sqlite3              # Windows PowerShell 同樣可用
+python manage.py migrate
+python manage.py seed
+```
+
 ## 專案結構
 
 ```
@@ -44,6 +56,7 @@ bubbletea_erp/
     ├── permissions.py      # 角色權限（Django 群組）
     ├── views.py / urls.py  # 頁面邏輯與路由（薄薄一層，規則在 services.py）
     ├── templates/erp/      # 前端頁面
+    ├── demo_history.py     # 歷史示範資料（月報表用）
     └── management/commands/seed.py   # 示範資料
 ```
 
